@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Treks - Trekking Management{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Browse Treks</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('user_treks') }}" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" class="form-control" name="search" placeholder="Search by name..." value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="difficulty">
+                    <option value="">All Difficulties</option>
+                    <option value="Easy" {% if request.args.get('difficulty') == 'Easy' %}selected{% endif %}>Easy</option>
+                    <option value="Moderate" {% if request.args.get('difficulty') == 'Moderate' %}selected{% endif %}>Moderate</option>
+                    <option value="Hard" {% if request.args.get('difficulty') == 'Hard' %}selected{% endif %}>Hard</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="text" class="form-control" name="location" placeholder="Location..." value="{{ request.args.get('location', '') }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    {% for trek in treks %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">{{ trek.name }}</h5>
+                <p class="card-text">
+                    <i class="bi bi-geo-alt"></i> {{ trek.location }}<br>
+                    <i class="bi bi-calendar"></i> {{ trek.start_date }} to {{ trek.end_date }}<br>
+                    <i class="bi bi-clock"></i> {{ trek.duration }} days<br>
+                    <i class="bi bi-people"></i> {{ trek.available_slots }} slots available<br>
+                    <i class="bi bi-currency-rupee"></i> {{ trek.price }}<br>
+                    <span class="badge badge-difficulty-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span>
+                    <span class="badge bg-success">{{ trek.status }}</span>
+                </p>
+                <a href="{{ url_for('user_trek_detail', trek_id=trek.id) }}" class="btn btn-primary">
+                    <i class="bi bi-eye"></i> View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not treks %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> No treks found matching your criteria. Try adjusting your filters.
+</div>
+{% endif %}
+{% endblock %}

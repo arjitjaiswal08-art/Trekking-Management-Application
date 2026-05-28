@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Trekking Management{% endblock %}
+
+{% block content %}
+<div class="row align-items-center" style="min-height: 60vh;">
+    <div class="col-md-6">
+        <h1 class="display-4 fw-bold mb-4">Welcome to Trek Manager</h1>
+        <p class="lead mb-4">Your ultimate platform for managing and booking trekking adventures. Explore breathtaking trails, connect with experienced guides, and embark on unforgettable journeys.</p>
+        <div class="d-flex gap-3">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Get Started</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">Login</a>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <img src="https://images.unsplash.com/photo-1551632811-561732d1e306?w=600&h=400&fit=crop" alt="Trekking" class="img-fluid rounded shadow">
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-compass display-4 text-primary mb-3"></i>
+                <h5 class="card-title">Discover Treks</h5>
+                <p class="card-text">Browse through a wide variety of trekking routes with different difficulty levels and locations.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-calendar-check display-4 text-primary mb-3"></i>
+                <h5 class="card-title">Easy Booking</h5>
+                <p class="card-text">Book your favorite treks with just a few clicks and manage your bookings effortlessly.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <i class="bi bi-people display-4 text-primary mb-3"></i>
+                <h5 class="card-title">Expert Guides</h5>
+                <p class="card-text">Trek with experienced and certified guides who ensure your safety and enjoyment.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

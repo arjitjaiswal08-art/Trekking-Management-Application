@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Dashboard - Trekking Management{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Staff Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-mountain"></i> Assigned Treks</h5>
+                <h2 class="mb-0">{{ assigned_treks|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-people"></i> Total Participants</h5>
+                <h2 class="mb-0">{{ total_participants }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4 class="mb-3">My Assigned Treks</h4>
+
+<div class="row">
+    {% for trek in assigned_treks %}
+    <div class="col-md-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">{{ trek.name }}</h5>
+                <p class="card-text">
+                    <i class="bi bi-geo-alt"></i> {{ trek.location }}<br>
+                    <i class="bi bi-calendar"></i> {{ trek.start_date }} to {{ trek.end_date }}<br>
+                    <i class="bi bi-people"></i> {{ trek.total_slots - trek.available_slots }}/{{ trek.total_slots }} participants<br>
+                    <span class="badge badge-difficulty-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span>
+                    <span class="badge bg-secondary">{{ trek.status }}</span>
+                </p>
+                <a href="{{ url_for('staff_trek_detail', trek_id=trek.id) }}" class="btn btn-primary">
+                    <i class="bi bi-eye"></i> View Details
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if not assigned_treks %}
+<div class="alert alert-info">
+    <i class="bi bi-info-circle"></i> You have no assigned treks yet. Please contact the admin.
+</div>
+{% endif %}
+{% endblock %}

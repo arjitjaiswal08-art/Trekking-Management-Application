@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Treks - Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Manage Treks</h2>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTrekModal">
+        <i class="bi bi-plus-circle"></i> Add Trek
+    </button>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('admin_treks') }}" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" class="form-control" name="search" placeholder="Search by name or location..." value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Difficulty</th>
+                <th>Duration</th>
+                <th>Slots</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Assigned Staff</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trek in treks %}
+            <tr>
+                <td>{{ trek.id }}</td>
+                <td>{{ trek.name }}</td>
+                <td>{{ trek.location }}</td>
+                <td><span class="badge badge-difficulty-{{ trek.difficulty.lower() }}">{{ trek.difficulty }}</span></td>
+                <td>{{ trek.duration }} days</td>
+                <td>{{ trek.available_slots }}/{{ trek.total_slots }}</td>
+                <td>₹{{ trek.price }}</td>
+                <td><span class="badge bg-secondary">{{ trek.status }}</span></td>
+                <td>
+                    {% if trek.assigned_staff %}
+                        {{ trek.assigned_staff.name }}
+                    {% else %}
+                        <span class="text-muted">Not assigned</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#editTrekModal{{ trek.id }}">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#assignStaffModal{{ trek.id }}">
+                        <i class="bi bi-person-plus"></i>
+                    </button>
+                    <a href="{{ url_for('admin_delete_trek', trek_id=trek.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+
+            <!-- Edit Trek Modal -->
+            <div class="modal fade" id="editTrekModal{{ trek.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Edit Trek</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form method="POST" action="{{ url_for('admin_edit_trek', trek_id=trek.id) }}">
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Trek Name</label>
+                                    <input type="text" class="form-control" name="name" value="{{ trek.name }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Location</label>
+                                    <input type="text" class="form-control" name="location" value="{{ trek.location }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Difficulty</label>
+                                    <select class="form-select" name="difficulty" required>
+                                        <option value="Easy" {% if trek.difficulty == 'Easy' %}selected{% endif %}>Easy</option>
+                                        <option value="Moderate" {% if trek.difficulty == 'Moderate' %}selected{% endif %}>Moderate</option>
+                                        <option value="Hard" {% if trek.difficulty == 'Hard' %}selected{% endif %}>Hard</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Duration (days)</label>
+                                    <input type="number" class="form-control" name="duration" value="{{ trek.duration }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Available Slots</label>
+                                    <input type="number" class="form-control" name="available_slots" value="{{ trek.available_slots }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" class="form-control" name="start_date" value="{{ trek.start_date }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" class="form-control" name="end_date" value="{{ trek.end_date }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Price (₹)</label>
+                                    <input type="number" step="0.01" class="form-control" name="price" value="{{ trek.price }}" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Status</label>
+                                    <select class="form-select" name="status" required>
+                                        <option value="Pending" {% if trek.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                        <option value="Approved" {% if trek.status == 'Approved' %}selected{% endif %}>Approved</option>
+                                        <option value="Open" {% if trek.status == 'Open' %}selected{% endif %}>Open</option>
+                                        <option value="Closed" {% if trek.status == 'Closed' %}selected{% endif %}>Closed</option>
+                                        <option value="Completed" {% if trek.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-control" name="description" rows="3">{{ trek.description }}</textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assign Staff Modal -->
+            <div class="modal fade" id="assignStaffModal{{ trek.id }}" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Assign Staff to Trek</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form method="POST" action="{{ url_for('admin_assign_staff', trek_id=trek.id) }}">
+                            <div class="modal-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Select Staff</label>
+                                    <select class="form-select" name="staff_id">
+                                        <option value="">-- Unassign Staff --</option>
+                                        {% for staff in staff_list %}
+                                        <option value="{{ staff.id }}" {% if trek.assigned_staff_id == staff.id %}selected{% endif %}>
+                                            {{ staff.name }} ({{ staff.email }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                <button type="submit" class="btn btn-primary">Assign</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Trek Modal -->
+<div class="modal fade" id="addTrekModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Trek</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="POST" action="{{ url_for('admin_add_trek') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Trek Name</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Location</label>
+                        <input type="text" class="form-control" name="location" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Difficulty</label>
+                        <select class="form-select" name="difficulty" required>
+                            <option value="Easy">Easy</option>
+                            <option value="Moderate">Moderate</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Duration (days)</label>
+                        <input type="number" class="form-control" name="duration" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Available Slots</label>
+                        <input type="number" class="form-control" name="available_slots" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" class="form-control" name="start_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">End Date</label>
+                        <input type="date" class="form-control" name="end_date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Price (₹)</label>
+                        <input type="number" step="0.01" class="form-control" name="price" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Add Trek</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
