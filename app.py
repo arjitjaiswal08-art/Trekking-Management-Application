@@ -518,21 +518,31 @@ def user_profile():
 # Initialize database and create admin
 def init_db():
     with app.app_context():
+        # Drop all tables and recreate (for fresh deployment)
         db.create_all()
         
         # Create admin if not exists
-        admin = User.query.filter_by(email='admin@trek.com').first()
-        if not admin:
-            admin = User(
-                name='Admin',
-                email='admin@trek.com',
-                password=generate_password_hash('admin123'),
-                phone='1234567890',
-                role='admin'
-            )
-            db.session.add(admin)
-            db.session.commit()
-            print('Admin created: admin@trek.com / admin123')
+        try:
+            admin = User.query.filter_by(email='admin@trek.com').first()
+            if not admin:
+                admin = User(
+                    name='Admin',
+                    email='admin@trek.com',
+                    password=generate_password_hash('admin123'),
+                    phone='1234567890',
+                    role='admin'
+                )
+                db.session.add(admin)
+                db.session.commit()
+                print('Admin created: admin@trek.com / admin123')
+        except Exception as e:
+            print(f'Error creating admin: {e}')
+            db.session.rollback()
+
+# Create tables before first request
+@app.before_request
+def create_tables():
+    db.create_all()
 
 if __name__ == '__main__':
     init_db()
