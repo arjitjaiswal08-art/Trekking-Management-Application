@@ -542,7 +542,29 @@ def init_db():
 # Create tables before first request
 @app.before_request
 def create_tables():
-    db.create_all()
+    try:
+        db.create_all()
+    except Exception as e:
+        print(f"Error creating tables: {e}")
+
+# Initialize database on startup
+try:
+    with app.app_context():
+        db.create_all()
+        # Create admin if not exists
+        admin = User.query.filter_by(email='admin@trek.com').first()
+        if not admin:
+            admin = User(
+                name='Admin',
+                email='admin@trek.com',
+                password=generate_password_hash('admin123'),
+                phone='1234567890',
+                role='admin'
+            )
+            db.session.add(admin)
+            db.session.commit()
+except Exception as e:
+    print(f"Startup initialization error: {e}")
 
 if __name__ == '__main__':
     init_db()
